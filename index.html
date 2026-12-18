@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title>Muse Companion AI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      background-color: #0b0f19;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+      padding: 24px;
+    }
+
+    /* 頂部狀態列 */
+    .header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      color: #64748b;
+    }
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+    }
+
+    /* 機械人臉部表情區 */
+    .face-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+      cursor: pointer;
+      flex: 1;
+      width: 100%;
+    }
+    .eyes {
+      display: flex;
+      gap: 64px;
+      align-items: center;
+      height: 120px;
+    }
+    .eye {
+      width: 68px;
+      height: 92px;
+      background: #38bdf8;
+      border-radius: 34px;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.55);
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    /* 狀態動畫：眨眼 */
+    .eye.blink {
+      height: 6px;
+      border-radius: 4px;
+      transform: translateY(10px);
+    }
+
+    /* 狀態動畫：聆聽中（眼睛變大發亮） */
+    .state-listening .eye {
+      background: #4ade80;
+      box-shadow: 0 0 36px rgba(74, 222, 128, 0.7);
+      transform: scale(1.12);
+    }
+
+    /* 狀態動畫：思考中（眼睛上下微動） */
+    .state-thinking .eye {
+      background: #c084fc;
+      box-shadow: 0 0 32px rgba(192, 132, 252, 0.65);
+      height: 45px;
+      animation: thinkingPulse 0.8s infinite alternate;
+    }
+    @keyframes thinkingPulse {
+      from { transform: translateY(-8px); }
+      to { transform: translateY(8px); }
+    }
+
+    /* 狀態動畫：說話中（眼睛隨節奏跳動） */
+    .state-speaking .eye {
+      background: #38bdf8;
+      animation: speakingBounce 0.28s infinite alternate;
+    }
+    @keyframes speakingBounce {
+      from { height: 75px; transform: scaleX(1.06); }
+      to { height: 98px; transform: scaleX(0.96); }
+    }
+
+    /* 對話字幕區 */
+    .subtitle {
+      min-height: 54px;
+      max-width: 85%;
+      text-align: center;
+      font-size: 18px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      transition: opacity 0.3s;
+    }
+
+    /* 底部控制按鈕 */
+    .controls {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    button {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      padding: 12px 22px;
+      border-radius: 14px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:active { background: rgba(255, 255, 255, 0.18); }
+    button.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="status-badge">
+      <div class="dot" id="statusDot"></div>
+      <span id="statusText">待機中（點擊螢幕開始對話）</span>
+    </div>
+    <button id="wakeLockBtn" onclick="toggleWakeLock()">螢幕常亮：關</button>
+  </div>
+
+  <div class="face-container" id="faceBox" onclick="startListening()">
+    <div class="eyes">
+      <div class="eye" id="leftEye"></div>
+      <div class="eye" id="rightEye"></div>
+    </div>
+    <div class="subtitle" id="subtitle">「你好！點擊螢幕就可以同我講廣東話啦。」</div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" onclick="startListening()">🎙️ 按我說話</button>
+    <button onclick="stopAll()">⏹️ 停止</button>
+  </div>
+
+  <script>
+    const faceBox = document.getElementById('faceBox');
+    const leftEye = document.getElementById('leftEye');
+    const rightEye = document.getElementById('rightEye');
+    const statusText = document.getElementById('statusText');
+    const statusDot = document.getElementById('statusDot');
+    const subtitle = document.getElementById('subtitle');
+    const wakeLockBtn = document.getElementById('wakeLockBtn');
+
+    let currentState = 'idle'; // idle | listening | thinking | speaking
+    let wakeLock = null;
+
+    // 1. 擬人化隨機眨眼機制
+    function scheduleBlink() {
+      const nextBlink = Math.random() * 3500 + 2000;
+      setTimeout(() => {
+        if (currentState === 'idle' || currentState === 'listening') {
+          leftEye.classList.add('blink');
+          rightEye.classList.add('blink');
+          setTimeout(() => {
+            leftEye.classList.remove('blink');
+            rightEye.classList.remove('blink');
+          }, 140);
+        }
+        scheduleBlink();
+      }, nextBlink);
+    }
+    scheduleBlink();
+
+    // 2. 切換狀態與表情
+    function setState(state, text, color) {
+      currentState = state;
+      faceBox.className = 'face-container state-' + state;
+      statusText.innerText = text;
+      statusDot.style.background = color;
+      statusDot.style.boxShadow = `0 0 8px ${color}`;
+    }
+
+    // 3. 廣東話語音識別 (Web Speech API)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'zh-HK';
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        setState('listening', '正在聆聽你說話...', '#4ade80');
+        subtitle.innerText = '請講嘢...';
+      };
+
+      recognition.onresult = async (event) => {
+        const userSpeech = event.results[0][0].transcript;
+        subtitle.innerText = `你：「${userSpeech}」`;
+        await processAIResponse(userSpeech);
+      };
+
+      recognition.onerror = (e) => {
+        setState('idle', '收音中斷，點擊重試', '#f87171');
+      };
+    }
+
+    function startListening() {
+      window.speechSynthesis.cancel();
+      if (!recognition) {
+        alert('此瀏覽器不支援語音識別，建議使用 Chrome 或 Safari。');
+        return;
+      }
+      try { recognition.start(); } catch (e) {}
+    }
+
+    function stopAll() {
+      if (recognition) recognition.stop();
+      window.speechSynthesis.cancel();
+      setState('idle', '待機中（點擊螢幕開始對話）', '#38bdf8');
+    }
+
+    // 4. 模擬連接 Muse / Gemini AI 思考與回覆
+    async function processAIResponse(input) {
+      setState('thinking', 'Muse 思考緊...', '#c084fc');
+
+      // 【開發接駁位】：日後可在此處改為 fetch() 呼叫你的後端 API（連接 Muse SDK / Gemini / OpenAI）
+      await new Promise(r => setTimeout(r, 900));
+
+      let reply = `我聽到你講「${input}」。我係你嘅桌面 AI 助理，隨時可以幫你查行程或者陪你傾計！`;
+      if (input.includes('時間') || input.includes('幾點')) {
+        const now = new Date().toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit' });
+        reply = `依家係 ${now}。`;
+      } else if (input.includes('你好') || input.includes('哈囉')) {
+        reply = '你好呀！今日有咩我可以幫到你？';
+      }
+
+      speakCantonese(reply);
+    }
+
+    // 5. 廣東話語音合成 (TTS)
+    function speakCantonese(text) {
+      setState('speaking', 'AI 回覆中...', '#38bdf8');
+      subtitle.innerText = text;
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'zh-HK';
+      utterance.rate = 1.05;
+      utterance.pitch = 1.05;
+
+      utterance.onend = () => {
+        setState('idle', '待機中（點擊螢幕繼續對話）', '#38bdf8');
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // 6. 螢幕常亮模式 (Screen Wake Lock API)
+    async function toggleWakeLock() {
+      if (!('wakeLock' in navigator)) {
+        alert('你嘅瀏覽器暫不支援自動螢幕常亮，請喺手機設定調校自動鎖屏時間。');
+        return;
+      }
+      try {
+        if (!wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLockBtn.innerText = '螢幕常亮：開';
+          wakeLock.addEventListener('release', () => {
+            wakeLock = null;
+            wakeLockBtn.innerText = '螢幕常亮：關';
+          });
+        } else {
+          await wakeLock.release();
+          wakeLock = null;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  </script>
+</body>
+</html>
