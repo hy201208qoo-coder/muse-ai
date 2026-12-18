@@ -2,9 +2,9 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0b0f19" />
   <title>Muse Companion AI</title>
   <style>
@@ -13,137 +13,31 @@
       background-color: #0b0f19;
       color: #e2e8f0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      height: 100vh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
       overflow: hidden;
-      padding: 24px;
+      padding: 16px 20px calc(24px + env(safe-area-inset-bottom));
     }
-
-    /* 頂部狀態列 */
-    .header {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 14px;
-      color: #64748b;
-    }
-    .status-badge {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.05);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-weight: 500;
-    }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #38bdf8;
-      box-shadow: 0 0 8px #38bdf8;
-    }
-
-    /* 機械人臉部表情區 */
-    .face-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 36px;
-      cursor: pointer;
-      flex: 1;
-      width: 100%;
-    }
-    .eyes {
-      display: flex;
-      gap: 64px;
-      align-items: center;
-      height: 120px;
-    }
-    .eye {
-      width: 68px;
-      height: 92px;
-      background: #38bdf8;
-      border-radius: 34px;
-      box-shadow: 0 0 28px rgba(56, 189, 248, 0.55);
-      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-      position: relative;
-    }
-
-    /* 狀態動畫：眨眼 */
-    .eye.blink {
-      height: 6px;
-      border-radius: 4px;
-      transform: translateY(10px);
-    }
-
-    /* 狀態動畫：聆聽中（眼睛變大發亮） */
-    .state-listening .eye {
-      background: #4ade80;
-      box-shadow: 0 0 36px rgba(74, 222, 128, 0.7);
-      transform: scale(1.12);
-    }
-
-    /* 狀態動畫：思考中（眼睛上下微動） */
-    .state-thinking .eye {
-      background: #c084fc;
-      box-shadow: 0 0 32px rgba(192, 132, 252, 0.65);
-      height: 45px;
-      animation: thinkingPulse 0.8s infinite alternate;
-    }
-    @keyframes thinkingPulse {
-      from { transform: translateY(-8px); }
-      to { transform: translateY(8px); }
-    }
-
-    /* 狀態動畫：說話中（眼睛隨節奏跳動） */
-    .state-speaking .eye {
-      background: #38bdf8;
-      animation: speakingBounce 0.28s infinite alternate;
-    }
-    @keyframes speakingBounce {
-      from { height: 75px; transform: scaleX(1.06); }
-      to { height: 98px; transform: scaleX(0.96); }
-    }
-
-    /* 對話字幕區 */
-    .subtitle {
-      min-height: 54px;
-      max-width: 85%;
-      text-align: center;
-      font-size: 18px;
-      line-height: 1.5;
-      color: #cbd5e1;
-      transition: opacity 0.3s;
-    }
-
-    /* 底部控制按鈕 */
-    .controls {
-      display: flex;
-      gap: 16px;
-      margin-bottom: 12px;
-    }
-    button {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #f8fafc;
-      padding: 12px 22px;
-      border-radius: 14px;
-      font-size: 15px;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-    button:active { background: rgba(255, 255, 255, 0.18); }
-    button.primary {
-      background: #0284c7;
-      border-color: #38bdf8;
-      font-weight: 600;
-    }
+    .header { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+    .status-badge { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.06); padding: 8px 14px; border-radius: 999px; flex: 1; min-width: 0; }
+    .status-badge span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 8px #38bdf8; flex-shrink: 0; }
+    .face-container { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; cursor: pointer; flex: 1; width: 100%; }
+    .eyes { display: flex; gap: 56px; align-items: center; height: 110px; }
+    .eye { width: 64px; height: 88px; background: #38bdf8; border-radius: 32px; box-shadow: 0 0 28px rgba(56, 189, 248, 0.55); transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .eye.blink { height: 6px; border-radius: 4px; transform: translateY(10px); }
+    .state-listening .eye { background: #4ade80; box-shadow: 0 0 36px rgba(74, 222, 128, 0.7); transform: scale(1.12); }
+    .state-thinking .eye { background: #c084fc; box-shadow: 0 0 32px rgba(192, 132, 252, 0.65); height: 42px; animation: thinkingPulse 0.8s infinite alternate; }
+    @keyframes thinkingPulse { from { transform: translateY(-8px); } to { transform: translateY(8px); } }
+    .state-speaking .eye { background: #38bdf8; animation: speakingBounce 0.28s infinite alternate; }
+    @keyframes speakingBounce { from { height: 72px; transform: scaleX(1.06); } to { height: 94px; transform: scaleX(0.96); } }
+    .subtitle { min-height: 60px; max-width: 90%; text-align: center; font-size: 17px; line-height: 1.5; color: #cbd5e1; overflow-y: auto; max-height: 140px; }
+    .controls { display: flex; gap: 12px; width: 100%; justify-content: center; }
+    button { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #f8fafc; padding: 12px 18px; border-radius: 14px; font-size: 14px; cursor: pointer; }
+    button.primary { background: #0284c7; border-color: #38bdf8; font-weight: 600; flex: 1; max-width: 180px; }
   </style>
 </head>
 <body>
@@ -151,9 +45,10 @@
   <div class="header">
     <div class="status-badge">
       <div class="dot" id="statusDot"></div>
-      <span id="statusText">待機中（點擊螢幕開始對話）</span>
+      <span id="statusText">待機中（點擊螢幕對話）</span>
     </div>
-    <button id="wakeLockBtn" onclick="toggleWakeLock()">螢幕常亮：關</button>
+    <button onclick="setApiKey()">🔑 設定 Key</button>
+    <button id="wakeLockBtn" onclick="toggleWakeLock()">常亮：關</button>
   </div>
 
   <div class="face-container" id="faceBox" onclick="startListening()">
@@ -161,7 +56,7 @@
       <div class="eye" id="leftEye"></div>
       <div class="eye" id="rightEye"></div>
     </div>
-    <div class="subtitle" id="subtitle">「你好！點擊螢幕就可以同我講廣東話啦。」</div>
+    <div class="subtitle" id="subtitle">「你好！請先撳右上角設定 OpenRouter 免費 Key，就可以同我講廣東話啦。」</div>
   </div>
 
   <div class="controls">
@@ -178,27 +73,33 @@
     const subtitle = document.getElementById('subtitle');
     const wakeLockBtn = document.getElementById('wakeLockBtn');
 
-    let currentState = 'idle'; // idle | listening | thinking | speaking
+    let currentState = 'idle';
     let wakeLock = null;
+    let chatHistory = [
+      { role: 'system', content: '你是一個親切、聰明的桌面 AI 語音伴侶，請用自然地道的香港廣東話口語回覆，語氣簡潔生動，每次回覆控制在 2 至 3 句以內，不要使用 Markdown 符號或表情符號以免影響語音朗讀。' }
+    ];
 
-    // 1. 擬人化隨機眨眼機制
+    function setApiKey() {
+      const current = localStorage.getItem('openrouter_api_key') || '';
+      const key = prompt('請貼上你的 OpenRouter 免費 API Key（以 sk-or-v1- 開頭）：', current);
+      if (key !== null) {
+        localStorage.setItem('openrouter_api_key', key.trim());
+        alert('API Key 已儲存！現在點擊螢幕就可以開始對話。');
+      }
+    }
+
     function scheduleBlink() {
-      const nextBlink = Math.random() * 3500 + 2000;
       setTimeout(() => {
         if (currentState === 'idle' || currentState === 'listening') {
           leftEye.classList.add('blink');
           rightEye.classList.add('blink');
-          setTimeout(() => {
-            leftEye.classList.remove('blink');
-            rightEye.classList.remove('blink');
-          }, 140);
+          setTimeout(() => { leftEye.classList.remove('blink'); rightEye.classList.remove('blink'); }, 140);
         }
         scheduleBlink();
-      }, nextBlink);
+      }, Math.random() * 3500 + 2000);
     }
     scheduleBlink();
 
-    // 2. 切換狀態與表情
     function setState(state, text, color) {
       currentState = state;
       faceBox.className = 'face-container state-' + state;
@@ -207,7 +108,6 @@
       statusDot.style.boxShadow = `0 0 8px ${color}`;
     }
 
-    // 3. 廣東話語音識別 (Web Speech API)
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
 
@@ -216,93 +116,83 @@
       recognition.lang = 'zh-HK';
       recognition.interimResults = false;
 
-      recognition.onstart = () => {
-        setState('listening', '正在聆聽你說話...', '#4ade80');
-        subtitle.innerText = '請講嘢...';
-      };
-
+      recognition.onstart = () => { setState('listening', '正在聆聽你說話...', '#4ade80'); subtitle.innerText = '請講嘢...'; };
       recognition.onresult = async (event) => {
         const userSpeech = event.results[0][0].transcript;
         subtitle.innerText = `你：「${userSpeech}」`;
-        await processAIResponse(userSpeech);
+        await askAI(userSpeech);
       };
-
-      recognition.onerror = (e) => {
-        setState('idle', '收音中斷，點擊重試', '#f87171');
-      };
+      recognition.onerror = () => { setState('idle', '收音中斷，點擊重試', '#f87171'); };
     }
 
     function startListening() {
       window.speechSynthesis.cancel();
-      if (!recognition) {
-        alert('此瀏覽器不支援語音識別，建議使用 Chrome 或 Safari。');
-        return;
-      }
+      if (!recognition) { alert('此瀏覽器不支援語音識別，建議使用 Chrome 或 Safari。'); return; }
       try { recognition.start(); } catch (e) {}
     }
 
     function stopAll() {
       if (recognition) recognition.stop();
       window.speechSynthesis.cancel();
-      setState('idle', '待機中（點擊螢幕開始對話）', '#38bdf8');
+      setState('idle', '待機中（點擊螢幕對話）', '#38bdf8');
     }
 
-    // 4. 模擬連接 Muse / Gemini AI 思考與回覆
-    async function processAIResponse(input) {
-      setState('thinking', 'Muse 思考緊...', '#c084fc');
-
-      // 【開發接駁位】：日後可在此處改為 fetch() 呼叫你的後端 API（連接 Muse SDK / Gemini / OpenAI）
-      await new Promise(r => setTimeout(r, 900));
-
-      let reply = `我聽到你講「${input}」。我係你嘅桌面 AI 助理，隨時可以幫你查行程或者陪你傾計！`;
-      if (input.includes('時間') || input.includes('幾點')) {
-        const now = new Date().toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit' });
-        reply = `依家係 ${now}。`;
-      } else if (input.includes('你好') || input.includes('哈囉')) {
-        reply = '你好呀！今日有咩我可以幫到你？';
+    async function askAI(userText) {
+      const apiKey = localStorage.getItem('openrouter_api_key');
+      if (!apiKey) {
+        speakCantonese('你仲未設定 API Key 喎，請先撳右上角「設定 Key」貼上你嘅 OpenRouter 密鑰。');
+        return;
       }
 
-      speakCantonese(reply);
+      setState('thinking', 'AI 思考緊...', '#c084fc');
+      chatHistory.push({ role: 'user', content: userText });
+      if (chatHistory.length > 11) chatHistory = [chatHistory[0], ...chatHistory.slice(-10)];
+
+      try {
+        const res = await fetch('https://openrouter.ai', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${apiKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model: 'openrouter/free',
+            messages: chatHistory
+          })
+        });
+
+        const data = await res.json();
+        if (data.error) {
+          speakCantonese(`出錯啦：${data.error.message}`);
+          return;
+        }
+        const reply = data.choices?.[0]?.message?.content || '唔好意思，我頭先斷咗線，可唔可以再講一次？';
+        chatHistory.push({ role: 'assistant', content: reply });
+        speakCantonese(reply);
+      } catch (err) {
+        speakCantonese('網絡連線有少少問題，請檢查網絡後再試。');
+      }
     }
 
-    // 5. 廣東話語音合成 (TTS)
     function speakCantonese(text) {
       setState('speaking', 'AI 回覆中...', '#38bdf8');
       subtitle.innerText = text;
-
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'zh-HK';
       utterance.rate = 1.05;
-      utterance.pitch = 1.05;
-
-      utterance.onend = () => {
-        setState('idle', '待機中（點擊螢幕繼續對話）', '#38bdf8');
-      };
-
       window.speechSynthesis.speak(utterance);
+      utterance.onend = () => setState('idle', '待機中（點擊螢幕繼續）', '#38bdf8');
     }
 
-    // 6. 螢幕常亮模式 (Screen Wake Lock API)
     async function toggleWakeLock() {
-      if (!('wakeLock' in navigator)) {
-        alert('你嘅瀏覽器暫不支援自動螢幕常亮，請喺手機設定調校自動鎖屏時間。');
-        return;
-      }
+      if (!('wakeLock' in navigator)) return;
       try {
         if (!wakeLock) {
           wakeLock = await navigator.wakeLock.request('screen');
-          wakeLockBtn.innerText = '螢幕常亮：開';
-          wakeLock.addEventListener('release', () => {
-            wakeLock = null;
-            wakeLockBtn.innerText = '螢幕常亮：關';
-          });
-        } else {
-          await wakeLock.release();
-          wakeLock = null;
-        }
-      } catch (err) {
-        console.error(err);
-      }
+          wakeLockBtn.innerText = '常亮：開';
+          wakeLock.addEventListener('release', () => { wakeLock = null; wakeLockBtn.innerText = '常亮：關'; });
+        } else { await wakeLock.release(); wakeLock = null; }
+      } catch (err) {}
     }
   </script>
 </body>
