@@ -1,208 +1,155 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#0b0f19" />
-  <title>Muse Companion AI</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-    body {
-      background: #0b0f19; color: #e2e8f0;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      height: 100dvh; display: flex; flex-direction: column;
-      justify-content: space-between; align-items: center; overflow: hidden;
-      padding: 14px 16px calc(22px + env(safe-area-inset-bottom));
-    }
-    .header { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; }
-    .status { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.06); padding: 7px 12px; border-radius: 999px; flex: 1; min-width: 0; }
-    .status span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, #38bdf8); box-shadow: 0 0 8px var(--c, #38bdf8); flex-shrink: 0; }
-    .face { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; cursor: pointer; flex: 1; width: 100%; }
-    .title { font-size: 15px; font-weight: 600; color: #94a3b8; }
-    .eyes { display: flex; gap: 52px; align-items: center; height: 105px; }
-    .eye { width: 62px; height: 86px; background: var(--c, #38bdf8); border-radius: 31px; box-shadow: 0 0 28px var(--c, #38bdf8); transition: all 0.2s; }
-    .eye.blink { height: 6px; transform: translateY(10px); }
-    .listening .eye { background: #4ade80; box-shadow: 0 0 34px #4ade80; transform: scale(1.12); }
-    .thinking .eye { background: #c084fc; box-shadow: 0 0 30px #c084fc; height: 40px; animation: pulse 0.8s infinite alternate; }
-    @keyframes pulse { from { transform: translateY(-8px); } to { transform: translateY(8px); } }
-    .speaking .eye { animation: bounce 0.28s infinite alternate; }
-    @keyframes bounce { from { height: 70px; } to { height: 92px; } }
-    .sub { min-height: 60px; max-width: 92%; text-align: center; font-size: 16px; line-height: 1.5; color: #e2e8f0; overflow-y: auto; max-height: 160px; }
-    .btns { display: flex; gap: 10px; width: 100%; justify-content: center; }
-    button { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #f8fafc; padding: 10px 12px; border-radius: 12px; font-size: 13px; cursor: pointer; }
-    button.main { background: #0284c7; border-color: #38bdf8; font-weight: 600; flex: 1; max-width: 170px; font-size: 14px; padding: 12px; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 50; padding: 20px; align-items: center; justify-content: center; }
-    .modal.open { display: flex; }
-    .box { background: #1e293b; border: 1px solid #334155; border-radius: 18px; padding: 18px; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 10px; }
-    .box input, .box textarea, .box select { width: 100%; background: #0f172a; border: 1px solid #334155; color: #f8fafc; padding: 9px; border-radius: 10px; font-size: 14px; user-select: text; }
-    .row { display: flex; gap: 8px; margin-top: 4px; }
-    .row button { flex: 1; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0f19">
+<title>Muse AI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+body{background:#0b0f19;color:#e2e8f0;font-family:sans-serif;height:100dvh;display:flex;flex-direction:column;justify-content:space-between;align-items:center;overflow:hidden;padding:14px 16px calc(22px + env(safe-area-inset-bottom))}
+.hd{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px}
+.st{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);padding:7px 12px;border-radius:99px;flex:1;min-width:0}
+.st span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c,#38bdf8);box-shadow:0 0 8px var(--c,#38bdf8);flex-shrink:0}
+.face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;cursor:pointer;flex:1;width:100%}
+.tt{font-size:15px;font-weight:600;color:#94a3b8}
+.eyes{display:flex;gap:52px;align-items:center;height:105px}
+.eye{width:62px;height:86px;background:var(--c,#38bdf8);border-radius:31px;box-shadow:0 0 28px var(--c,#38bdf8);transition:all .2s}
+.eye.blink{height:6px;transform:translateY(10px)}
+.listening .eye{background:#4ade80;box-shadow:0 0 34px #4ade80;transform:scale(1.12)}
+.thinking .eye{background:#c084fc;box-shadow:0 0 30px #c084fc;height:40px;animation:p .8s infinite alternate}
+@keyframes p{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
+.speaking .eye{animation:b .28s infinite alternate}
+@keyframes b{from{height:70px}to{height:92px}}
+.sub{min-height:60px;max-width:92%;text-align:center;font-size:16px;line-height:1.5;overflow-y:auto;max-height:160px}
+.btns{display:flex;gap:10px;width:100%;justify-content:center}
+button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#f8fafc;padding:10px 12px;border-radius:12px;font-size:13px}
+button.main{background:#0284c7;border-color:#38bdf8;font-weight:600;flex:1;max-width:170px;font-size:14px;padding:12px}
+.md{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:50;padding:20px;align-items:center;justify-content:center}
+.md.open{display:flex}
+.bx{background:#1e293b;border:1px solid #334155;border-radius:18px;padding:18px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:10px}
+.bx input,.bx textarea,.bx select{width:100%;background:#0f172a;border:1px solid #334155;color:#f8fafc;padding:9px;border-radius:10px;font-size:14px;user-select:text}
+.rw{display:flex;gap:8px;margin-top:4px}
+.rw button{flex:1}
+</style>
 </head>
 <body>
-  <div class="header">
-    <div class="status"><div class="dot"></div><span id="st">待機中</span></div>
-    <button onclick="openM()">🎭 角色/分享</button>
-    <button onclick="setKey()">🔑 Key</button>
-    <button id="wlBtn" onclick="toggleWL()">常亮</button>
-  </div>
-
-  <div class="face" id="face" onclick="listen()">
-    <div class="title" id="aiName">Muse 廣東話伴侶</div>
-    <div class="eyes"><div class="eye" id="eL"></div><div class="eye" id="eR"></div></div>
-    <div class="sub" id="sub">「你好！點擊螢幕就可以同我傾計啦。」</div>
-  </div>
-
-  <div class="btns">
-    <button class="main" onclick="listen()">🎙️ 按我說話</button>
-    <button onclick="stop()">⏹️ 停止</button>
-    <button onclick="clearMem()">🗑️ 清記憶</button>
-  </div>
-
-  <div class="modal" id="modal">
-    <div class="box">
-      <h3>🎭 自訂 AI 角色與分享</h3>
-      <select id="preset" onchange="setPreset()">
-        <option value="">-- 選擇預設範本 --</option>
-        <option value="buddy">廣東話閒聊夥伴</option>
-        <option value="english">英文口語補習老師</option>
-        <option value="tutor">全科解題導師</option>
-      </select>
-      <input type="text" id="inName" placeholder="AI 名字（如：Miss Chan）" />
-      <select id="inColor">
-        <option value="#38bdf8">科技藍</option>
-        <option value="#f472b6">櫻花粉</option>
-        <option value="#fbbf24">活力黃</option>
-        <option value="#34d399">薄荷綠</option>
-      </select>
-      <textarea id="inPrompt" rows="3" placeholder="設定角色性格同補習科目..."></textarea>
-      <div class="row">
-        <button class="main" onclick="saveRole()">✅ 套用</button>
-        <button onclick="shareRole()">🔗 分享 Link</button>
-        <button onclick="closeM()">關閉</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const face = document.getElementById('face'), eL = document.getElementById('eL'), eR = document.getElementById('eR');
-    const st = document.getElementById('st'), sub = document.getElementById('sub'), aiName = document.getElementById('aiName');
-    let state = 'idle', wl = null;
-
-    const defRole = {
-      name: 'Muse 廣東話伴侶', color: '#38bdf8',
-      prompt: '你是一個親切聰明的香港廣東話語音伴侶，用自然地道廣東話口語回覆，簡潔生動（2至3句內），不用Markdown符號或表情符號。'
-    };
-
-    const p = new URLSearchParams(location.search);
-    let role = (p.has('n') && p.has('p'))
-      ? { name: p.get('n'), color: p.get('c') || '#38bdf8', prompt: p.get('p') }
-      : JSON.parse(localStorage.getItem('ai_role') || JSON.stringify(defRole));
-    localStorage.setItem('ai_role', JSON.stringify(role));
-
-    document.documentElement.style.setProperty('--c', role.color);
-    aiName.innerText = role.name;
-
-    let hist = JSON.parse(localStorage.getItem('ai_hist') || '[]');
-    if (!hist.length) hist = [{ role: 'system', content: role.prompt }];
-    else hist[0] = { role: 'system', content: role.prompt };
-
-    function saveHist() {
-      if (hist.length > 21) hist = [hist[0], ...hist.slice(-20)];
-      localStorage.setItem('ai_hist', JSON.stringify(hist));
-    }
-    function clearMem() {
-      if (confirm('清除所有記憶重新開始？')) {
-        hist = [{ role: 'system', content: role.prompt }];
-        saveHist();
-        sub.innerText = '「記憶已清空，我哋重新開始啦！」';
-      }
-    }
-    function setKey() {
-      const k = prompt('請貼上 OpenRouter API Key (sk-or-v1- 開頭)：', localStorage.getItem('or_key') || '');
-      if (k !== null) { localStorage.setItem('or_key', k.trim()); alert('已儲存！'); }
-    }
-    function openM() {
-      document.getElementById('inName').value = role.name;
-      document.getElementById('inColor').value = role.color;
-      document.getElementById('inPrompt').value = role.prompt;
-      document.getElementById('modal').classList.add('open');
-    }
-    function closeM() { document.getElementById('modal').classList.remove('open'); }
-    function setPreset() {
-      const v = document.getElementById('preset').value;
-      if (v === 'buddy') { inName.value = defRole.name; inColor.value = defRole.color; inPrompt.value = defRole.prompt; }
-      if (v === 'english') { inName.value = 'Miss Chan 英文導師'; inColor.value = '#f472b6'; inPrompt.value = '你是香港英文口語補習老師，請用簡短自然英文對話（1至2句），最後用一句廣東話溫柔糾正文法錯誤，不用符號或表情。'; }
-      if (v === 'tutor') { inName.value = 'AI 溫習導師'; inColor.value = '#fbbf24'; inPrompt.value = '你是耐心的香港補習老師，用清晰廣東話引導學生思考，不直接給答案，每次3句內，不用符號。'; }
-    }
-    function saveRole() {
-      role = { name: inName.value.trim() || 'AI 伴侶', color: inColor.value, prompt: inPrompt.value.trim() || defRole.prompt };
-      localStorage.setItem('ai_role', JSON.stringify(role));
-      document.documentElement.style.setProperty('--c', role.color);
-      aiName.innerText = role.name;
-      hist = [{ role: 'system', content: role.prompt }];
-      saveHist(); closeM();
-      sub.innerText = `「你好！我係 ${role.name}！」`;
-    }
-    function shareRole() {
-      saveRole();
-      const url = `${location.origin}${location.pathname}?n=${encodeURIComponent(role.name)}&c=${encodeURIComponent(role.color)}&p=${encodeURIComponent(role.prompt)}`;
-      navigator.clipboard.writeText(url).then(() => alert('已複製專屬分享連結！')).catch(() => prompt('請複製連結：', url));
-    }
-
-    setInterval(() => {
-      if (state === 'idle' || state === 'listening') {
-        eL.classList.add('blink'); eR.classList.add('blink');
-        setTimeout(() => { eL.classList.remove('blink'); eR.classList.remove('blink'); }, 140);
-      }
-    }, 3200);
-
-    function setSt(s, t) { state = s; face.className = 'face ' + s; st.innerText = t; }
-
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const rec = SR ? new SR() : null;
-    if (rec) {
-      rec.lang = 'zh-HK';
-      rec.onstart = () => { setSt('listening', '聆聽中...'); sub.innerText = '請講嘢...'; };
-      rec.onresult = (e) => { const txt = e.results[0][0].transcript; sub.innerText = `你：「${txt}」`; ask(txt); };
-      rec.onerror = () => setSt('idle', '收音中斷，點擊重試');
-    }
-    function listen() { speechSynthesis.cancel(); if (rec) try { rec.start(); } catch(e){} }
-    function stop() { if (rec) rec.stop(); speechSynthesis.cancel(); setSt('idle', '待機中'); }
-
-    async function ask(txt) {
-      const key = localStorage.getItem('or_key');
-      if (!key) { speak('請先撳右上角 Key 貼上 OpenRouter 密鑰。'); return; }
-      setSt('thinking', '思考緊...');
-      hist.push({ role: 'user', content: txt });
-      try {
-        const api = 'https://openrouter.ai' + '/api/v1/chat/completions';
-        const r = await fetch(api, {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
-body: JSON.stringify({ model: 'qwen/qwen-2.5-72b-instruct:free', messages: hist })
-});
-const d = await r.json();
-if (d.error) { speak('出錯：' + d.error.message); return; }
-const rep = d.choices?.[0]?.message?.content || '可唔可以再講一次？';
-hist.push({ role: 'assistant', content: rep });
-saveHist(); speak(rep);
-} catch (e) { speak('網絡連線有問題，請再試。'); }
+<div class="hd">
+<div class="st"><div class="dot"></div><span id="st">待機中</span></div>
+<button onclick="openM()">🎭 角色/分享</button>
+<button onclick="setKey()">🔑 Key</button>
+<button id="wlBtn" onclick="toggleWL()">常亮</button>
+</div>
+<div class="face" id="face" onclick="listen()">
+<div class="tt" id="aiName">Muse 廣東話伴侶</div>
+<div class="eyes"><div class="eye" id="eL"></div><div class="eye" id="eR"></div></div>
+<div class="sub" id="sub">「你好！點擊螢幕就可以同我傾計啦。」</div>
+</div>
+<div class="btns">
+<button class="main" onclick="listen()">🎙️ 按我說話</button>
+<button onclick="stop()">⏹️ 停止</button>
+<button onclick="clearMem()">🗑️ 清記憶</button>
+</div>
+<div class="md" id="md">
+<div class="bx">
+<h3>🎭 自訂 AI 角色與分享</h3>
+<select id="pre" onchange="setPre()">
+<option value="">-- 選擇預設範本 --</option>
+<option value="buddy">廣東話閒聊夥伴</option>
+<option value="english">英文口語補習老師</option>
+<option value="tutor">全科解題導師</option>
+</select>
+<input id="inN" placeholder="AI 名字（如：Miss Chan）">
+<select id="inC">
+<option value="#38bdf8">科技藍</option>
+<option value="#f472b6">櫻花粉</option>
+<option value="#fbbf24">活力黃</option>
+<option value="#34d399">薄荷綠</option>
+</select>
+<textarea id="inP" rows="3" placeholder="設定角色性格同補習科目..."></textarea>
+<div class="rw">
+<button class="main" onclick="saveR()">✅ 套用</button>
+<button onclick="shareR()">🔗 分享 Link</button>
+<button onclick="closeM()">關閉</button>
+</div>
+</div>
+</div>
+<script>
+const face=document.getElementById('face'),eL=document.getElementById('eL'),eR=document.getElementById('eR'),st=document.getElementById('st'),sub=document.getElementById('sub'),aiName=document.getElementById('aiName');
+let state='idle',wl=null;
+const def={name:'Muse 廣東話伴侶',color:'#38bdf8',prompt:'你是一個親切聰明的香港廣東話語音伴侶，用自然地道廣東話口語回覆，簡潔生動（2至3句內），不用Markdown符號或表情符號。'};
+const p=new URLSearchParams(location.search);
+let role=(p.has('n')&&p.has('p'))?{name:p.get('n'),color:p.get('c')||'#38bdf8',prompt:p.get('p')}:JSON.parse(localStorage.getItem('ai_role')||JSON.stringify(def));
+localStorage.setItem('ai_role',JSON.stringify(role));
+document.documentElement.style.setProperty('--c',role.color);
+aiName.innerText=role.name;
+let hist=JSON.parse(localStorage.getItem('ai_hist')||'[]');
+if(!hist.length)hist=[{role:'system',content:role.prompt}];else hist[0]={role:'system',content:role.prompt};
+function saveH(){if(hist.length>21)hist=[hist[0],...hist.slice(-20)];localStorage.setItem('ai_hist',JSON.stringify(hist))}
+function clearMem(){if(confirm('清除所有記憶重新開始？')){hist=[{role:'system',content:role.prompt}];saveH();sub.innerText='「記憶已清空，我哋重新開始啦！」'}}
+function setKey(){const k=prompt('請貼上 OpenRouter API Key (sk-or-v1- 開頭)：',localStorage.getItem('or_key')||'');if(k!==null){localStorage.setItem('or_key',k.trim());alert('已儲存！')}}
+function openM(){inN.value=role.name;inC.value=role.color;inP.value=role.prompt;md.classList.add('open')}
+function closeM(){md.classList.remove('open')}
+function setPre(){
+const v=pre.value;
+if(v==='buddy'){inN.value=def.name;inC.value=def.color;inP.value=def.prompt}
+if(v==='english'){inN.value='Miss Chan 英文導師';inC.value='#f472b6';inP.value='你是香港英文口語補習老師，請用簡短自然英文對話（1至2句），最後用一句廣東話溫柔糾正文法錯誤，不用符號或表情。'}
+if(v==='tutor'){inN.value='AI 溫習導師';inC.value='#fbbf24';inP.value='你是耐心的香港補習老師，用清晰廣東話引導學生思考，不直接給答案，每次3句內，不用符號。'}
 }
-function speak(txt) {
-setSt('speaking', '回覆中...'); sub.innerText = txt;
-const u = new SpeechSynthesisUtterance(txt);
-u.lang = (txt.match(/[\u4e00-\u9fa5]/g) || []).length > 2 ? 'zh-HK' : 'en-US';
-u.rate = 1.02;
-u.onend = () => setSt('idle', '待機中');
+function saveR(){
+role={name:inN.value.trim()||'AI 伴侶',color:inC.value,prompt:inP.value.trim()||def.prompt};
+localStorage.setItem('ai_role',JSON.stringify(role));
+document.documentElement.style.setProperty('--c',role.color);aiName.innerText=role.name;
+hist=[{role:'system',content:role.prompt}];saveH();closeM();sub.innerText=`「你好！我係 ${role.name}！」`;
+}
+function shareR(){
+saveR();
+const u=`${location.origin}${location.pathname}?n=${encodeURIComponent(role.name)}&c=${encodeURIComponent(role.color)}&p=${encodeURIComponent(role.prompt)}`;
+navigator.clipboard.writeText(u).then(()=>alert('已複製專屬分享連結！')).catch(()=>prompt('請複製連結：',u));
+}
+setInterval(()=>{if(state==='idle'||state==='listening'){eL.classList.add('blink');eR.classList.add('blink');setTimeout(()=>{eL.classList.remove('blink');eR.classList.remove('blink')},140)}},3200);
+function setSt(s,t){state=s;face.className='face '+s;st.innerText=t}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=SR?new SR():null;
+if(rec){
+rec.lang='zh-HK';
+rec.onstart=()=>{setSt('listening','聆聽中...');sub.innerText='請講嘢...'};
+rec.onresult=(e)=>{const t=e.results[0][0].transcript;sub.innerText=`你：「${t}」`;ask(t)};
+rec.onerror=()=>setSt('idle','收音中斷，點擊重試');
+}
+function listen(){speechSynthesis.cancel();if(rec)try{rec.start()}catch(e){}}
+function stop(){if(rec)rec.stop();speechSynthesis.cancel();setSt('idle','待機中')}
+async function ask(txt){
+const key=localStorage.getItem('or_key');
+if(!key){speak('請先撳右上角 Key 貼上 OpenRouter 密鑰。');return}
+setSt('thinking','思考緊...');
+hist.push({role:'user',content:txt});
+try{
+const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{
+method:'POST',
+headers:{'Authorization':`Bearer ${key}`,'Content-Type':'application/json'},
+body:JSON.stringify({model:'openrouter/free',messages:hist})
+});
+const d=await r.json();
+if(d.error){speak('出錯：'+d.error.message);return}
+const rep=d.choices?.[0]?.message?.content||'可唔可以再講一次？';
+hist.push({role:'assistant',content:rep});saveH();speak(rep);
+}catch(e){speak('網絡連線有問題，請再試。')}
+}
+function speak(txt){
+setSt('speaking','回覆中...');sub.innerText=txt;
+const u=new SpeechSynthesisUtterance(txt);
+u.lang=(txt.match(/[\u4e00-\u9fa5]/g)||[]).length>2?'zh-HK':'en-US';
+u.rate=1.02;u.onend=()=>setSt('idle','待機中');
 speechSynthesis.speak(u);
 }
-async function toggleWL() {
-if (!('wakeLock' in navigator)) return;
-if (!wl) { wl = await navigator.wakeLock.request('screen'); wlBtn.innerText = '常亮:開'; }
-else { await wl.release(); wl = null; wlBtn.innerText = '常亮'; }
+async function toggleWL(){
+if(!('wakeLock' in navigator))return;
+if(!wl){wl=await navigator.wakeLock.request('screen');wlBtn.innerText='常亮:開'}
+else{await wl.release();wl=null;wlBtn.innerText='常亮'}
 }
-  
+</script>
+</body>
+</html>
